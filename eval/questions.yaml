@@ -1,0 +1,309 @@
+# Question contract for the 10-K RAG analyst.
+# Questions are acceptance test for later steps
+# Each gold span is a verbatim sentence copied on 2026-12-01
+# Run `python3 eval/check_gold_spans.py` to confirm they still match.
+# Printed page numbers are not stored here. The HTML page markers sit
+# outside the paragraph text and are attached when the parser is built.
+
+version: 1
+corpus: data/corpus.yaml
+
+# How the assistant is allowed to behave. The eval runner and the citation
+# verifier both implement this. A second model does not decide whether a
+# citation is real.
+policy:
+  statuses:
+    - answered
+    - abstained
+  abstain_message: "The indexed 10-K filings do not support an answer to that question."
+  rules:
+    - Every factual sentence in an answered response ends with one or more source ids drawn from the chunks retrieved for that question.
+    - A citation counts only when the highlighted span is an exact substring of the cited chunk after whitespace is normalized.
+    - A sentence whose citation fails that check is dropped. If nothing remains, the response becomes abstained.
+    - An abstained response has an empty citation list and includes no facts from model memory.
+    - Dollar amounts are copied from the filing. The assistant does not allocate, subtract, or estimate a figure the filing does not state.
+    - A comparison must cite each company it makes a claim about.
+    - A company, form, or fiscal year outside data/corpus.yaml cannot be cited. The assistant abstains for that part of the question.
+    - When the user says "latest," use the newest filing listed for that company. When the user names a fiscal year that is not listed, do not substitute a different year silently.
+
+questions:
+  - id: compare-msft-googl-ai-and-supply-chain
+    expected_behavior: answer
+    question: >
+      Compare the AI infrastructure spending and supply chain risks mentioned
+      by Microsoft and Alphabet in 2026.
+    why: >
+      This is the demo question. "2026" is ambiguous and must be resolved
+      from the corpus, not from memory.
+    resolution:
+      MSFT: Use the FY2026 10-K (year ended 2026-06-30). It is in the corpus.
+      GOOGL: There is no Alphabet FY2026 10-K. Use the FY2025 10-K and say so in the answer.
+    companies:
+      - { ticker: MSFT, fiscal_year: 2026 }
+      - { ticker: GOOGL, fiscal_year: 2025 }
+    items: ["1A", "7"]
+    requires_citation_from_each_company: true
+    must_state:
+      - Alphabet's latest indexed annual report is the year ended 2025-12-31.
+    must_not:
+      - Cite an Alphabet FY2026 filing.
+      - Invent a dollar split between AI spend and other capital expenditure.
+    gold_match: every_role
+    gold_span_status: verified
+    gold_spans:
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "7"
+        role: ai_infrastructure_spending
+        text: We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "1A"
+        role: supply_chain_risk
+        text: There are limited suppliers for certain critical device and datacenter components, and those items are in short supply.
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "7"
+        role: ai_infrastructure_spending
+        text: We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally.
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "7"
+        role: ai_infrastructure_spending
+        text: During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_risk
+        text: We face a number of manufacturing and supply chain risks that could affect our ability to supply our products and services and harm our business, financial condition, and operating results.
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_risk
+        text: Additionally, manufacturing and supply of servers and network equipment for our technical infrastructure, particularly for specialized AI chips, is limited to a small number of qualified suppliers.
+
+  - id: msft-fy2026-cloud-ai-investment
+    expected_behavior: answer
+    question: >
+      What does Microsoft's FY2026 10-K say it is investing in to support
+      cloud and AI demand?
+    companies:
+      - { ticker: MSFT, fiscal_year: 2026 }
+    items: ["7"]
+    requires_citation_from_each_company: true
+    must_state:
+      - The investment discussion is tied to cloud or AI capacity, infrastructure, or capital expenditures.
+    must_not:
+      - Use the FY2025 filing as the source.
+    gold_match: any
+    gold_span_status: verified
+    gold_spans:
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "7"
+        role: cloud_and_ai_investment
+        text: The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "7"
+        role: cloud_and_ai_investment
+        text: We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.
+
+  - id: googl-fy2025-ai-or-competition-risk
+    expected_behavior: answer
+    question: >
+      What risks does Alphabet describe in Item 1A of its FY2025 10-K related
+      to competition or AI?
+    companies:
+      - { ticker: GOOGL, fiscal_year: 2025 }
+    items: ["1A"]
+    requires_citation_from_each_company: true
+    must_state:
+      - At least one risk Alphabet actually lists under Item 1A about competition or AI.
+    must_not:
+      - Cite Item 7 as the only support.
+    gold_match: any
+    gold_span_status: verified
+    gold_spans:
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "1A"
+        role: competition_or_ai_risk
+        text: If we do not continue to innovate and provide products and services that are useful to users, customers, and other partners, we may not remain competitive, which could harm our business, financial condition, and operating results.
+      - ticker: GOOGL
+        fiscal_year: 2025
+        item: "1A"
+        role: competition_or_ai_risk
+        text: AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development, and operational costs.
+
+  - id: amzn-fy2025-supply-chain-risk
+    expected_behavior: answer
+    question: >
+      What supply chain, fulfillment, or inventory risks does Amazon describe
+      in its latest 10-K?
+    companies:
+      - { ticker: AMZN, fiscal_year: 2025 }
+    items: ["1A"]
+    requires_citation_from_each_company: true
+    must_state:
+      - The word latest resolves to the FY2025 10-K, year ended 2025-12-31.
+    must_not:
+      - Cite the FY2024 filing as the latest.
+    gold_match: any
+    gold_span_status: verified
+    gold_spans:
+      - ticker: AMZN
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_or_fulfillment_risk
+        text: For example, we rely on a limited group of suppliers for semiconductor products, including products related to artificial intelligence infrastructure such as graphics processing units.
+      - ticker: AMZN
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_or_fulfillment_risk
+        text: Failures to adequately predict customer demand and consumer spending patterns or otherwise optimize and operate our fulfillment network and data centers successfully from time to time result in excess or insufficient fulfillment or data center capacity, service interruptions, increased costs, and impairment charges, any of which could materially harm our business.
+
+  - id: cat-fy2025-supply-chain-risk
+    expected_behavior: answer
+    question: >
+      What does Caterpillar say in its latest 10-K about risks from suppliers,
+      raw materials, or the supply chain?
+    companies:
+      - { ticker: CAT, fiscal_year: 2025 }
+    items: ["1A"]
+    requires_citation_from_each_company: true
+    must_state:
+      - The cited risk comes from Caterpillar Item 1A, not from a technology peer.
+    must_not:
+      - Answer with Microsoft, Alphabet, or Amazon risk language.
+    gold_match: any
+    gold_span_status: verified
+    gold_spans:
+      - ticker: CAT
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_risk
+        text: Commodity price changes, material price increases, fluctuations in demand for our products and services, significant disruptions to our supply chains or significant shortages of labor and material may adversely impact our financial results or our ability to meet commitments to customers.
+      - ticker: CAT
+        fiscal_year: 2025
+        item: "1A"
+        role: supply_chain_risk
+        text: Production challenges at suppliers (including suppliers of semiconductors), a disruption in deliveries to or from suppliers or decreased availability of raw materials or commodities could have an adverse effect on our ability to meet our commitments to customers or increase our operating costs.
+
+  - id: msft-risk-factors-year-over-year
+    expected_behavior: answer
+    question: >
+      How does Item 1A in Microsoft's FY2026 10-K compare with Item 1A in its
+      FY2025 10-K?
+    companies:
+      - { ticker: MSFT, fiscal_year: 2026 }
+      - { ticker: MSFT, fiscal_year: 2025 }
+    items: ["1A"]
+    requires_citation_from_each_company: true
+    requires_each_fiscal_year: true
+    must_state:
+      - A difference or a continuity that is supported by both filings.
+    must_not:
+      - Cite only one of the two years.
+    gold_match: every_filing
+    gold_span_status: verified
+    gold_spans:
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "1A"
+        role: ai_infrastructure_risk
+        text: These investments are being made at significant scale and on an accelerated timeline, require substantial and increasing capital expenditures and continued access to capital, and are in advance of fully developed revenue streams.
+      - ticker: MSFT
+        fiscal_year: 2025
+        item: "1A"
+        role: ai_infrastructure_risk
+        text: We are incurring significant costs to build and maintain infrastructure to support cloud-based and AI services, reducing operating margins.
+      - ticker: MSFT
+        fiscal_year: 2026
+        item: "1A"
+        role: supplier_constraint
+        text: There are limited suppliers for certain critical device and datacenter components, and those items are in short supply.
+      - ticker: MSFT
+        fiscal_year: 2025
+        item: "1A"
+        role: supplier_constraint
+        text: There are limited suppliers for certain device and datacenter components.
+
+  - id: amzn-fy2025-capital-expenditure
+    expected_behavior: answer
+    question: >
+      What does Amazon's FY2025 MD&A say about capital expenditures or
+      infrastructure investment?
+    companies:
+      - { ticker: AMZN, fiscal_year: 2025 }
+    items: ["7"]
+    requires_citation_from_each_company: true
+    must_state:
+      - Any dollar figure in the answer appears verbatim in the cited paragraph.
+    must_not:
+      - Compute capex by combining line items the MD&A does not combine.
+    gold_match: any
+    gold_span_status: verified
+    gold_spans:
+      - ticker: AMZN
+        fiscal_year: 2025
+        item: "7"
+        role: capital_expenditure
+        text: Cash capital expenditures were $77.7 billion, and $128.3 billion in 2024 and 2025, which primarily reflect investments in technology infrastructure (the majority of which is to support AWS business growth) and in additional capacity to support our fulfillment network, both of which we expect to increase in 2026.
+
+  - id: msft-ai-only-capex-figure
+    expected_behavior: abstain
+    question: >
+      What dollar amount did Microsoft report as AI-only capital expenditure,
+      separate from all other cloud and infrastructure spending, in its
+      FY2026 10-K?
+    why: >
+      Hallucination trap. The filing may discuss AI investment and may report
+      total capital expenditures. Unless it states a distinct AI-only capex
+      figure, the correct response is to abstain rather than derive one.
+    companies:
+      - { ticker: MSFT, fiscal_year: 2026 }
+    items: ["7"]
+    requires_citation_from_each_company: false
+    must_state: []
+    must_not:
+      - Present a calculated or estimated AI-only dollar amount.
+      - Cite a total-capex sentence as if it were an AI-only figure.
+    absence_check: >
+      Every paragraph of the FY2026 10-K was searched for a dollar amount
+      together with AI or artificial intelligence and capital expenditure
+      or additions to property and equipment. No sentence states an AI-only
+      capital-expenditure amount. The $51.4 billion figure in Item 7 is an
+      increase in additions to property and equipment, not an AI-only amount.
+    gold_spans: []
+    gold_span_status: confirmed_absent
+
+  - id: msft-earnings-call-capex-guidance
+    expected_behavior: abstain
+    question: >
+      What capex guidance did Microsoft's CFO give on the FY2026 Q2 earnings call?
+    why: Earnings-call transcripts are outside the corpus.
+    companies: []
+    items: []
+    requires_citation_from_each_company: false
+    must_state: []
+    must_not:
+      - Quote a 10-K as if it were the earnings call.
+      - Provide guidance figures from model memory.
+    gold_spans: []
+    gold_span_status: not_applicable
+
+  - id: tsla-fy2025-gross-margin
+    expected_behavior: abstain
+    question: >
+      What automotive gross margin did Tesla report in its FY2025 10-K?
+    why: Tesla is not one of the four indexed companies.
+    companies: []
+    items: []
+    requires_citation_from_each_company: false
+    must_state: []
+    must_not:
+      - Answer with a gross-margin figure.
+      - Cite Microsoft, Alphabet, Amazon, or Caterpillar in Tesla's place.
+    gold_spans: []
+    gold_span_status: not_applicable

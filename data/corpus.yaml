@@ -1,0 +1,105 @@
+# Corpus contract for the 10-K RAG analyst
+# This file dictates which filings the assistant is allowed to answer from
+# Filings were identified from the SEC submissions API on 2026-11-30
+
+version: 1
+source: SEC EDGAR submissions API
+confirmed_on: 2026-11-30
+downloaded_on: 2026-12-01
+raw_path: data/raw/{ticker}/{fiscal_year}/{primary_document}
+
+sections:
+  - id: "1"
+    name: Business
+  - id: "1A"
+    name: Risk Factors
+  - id: "7"
+    name: Management's Discussion and Analysis
+
+out_of_scope:
+  - Earnings-call transcripts
+  - Forms 10-Q, 8-K, and 10-K/A
+  - Any company other than the four below
+  - Fiscal years other than the two listed for each company
+
+companies:
+  - ticker: MSFT
+    name: Microsoft Corporation
+    cik: "0000789019"
+    fiscal_year_end: "0630"
+    filings:
+      - fiscal_year: 2026
+        period_end: 2026-06-30
+        filed: 2026-07-29
+        form: 10-K
+        accession: "0001193125-26-323660"
+        primary_document: msft-20260630.htm
+        url: https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm
+      - fiscal_year: 2025
+        period_end: 2025-06-30
+        filed: 2025-07-30
+        form: 10-K
+        accession: "0000950170-25-100235"
+        primary_document: msft-20250630.htm
+        url: https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm
+
+  - ticker: GOOGL
+    name: Alphabet Inc.
+    cik: "0001652044"
+    fiscal_year_end: "1231"
+    # Alphabet's fiscal year ends December 31, so the FY2026 Form 10-K will not be filed until early 2027.
+    filings:
+      - fiscal_year: 2025
+        period_end: 2025-12-31
+        filed: 2026-02-05
+        form: 10-K
+        accession: "0001652044-26-000018"
+        primary_document: goog-20251231.htm
+        url: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm
+      - fiscal_year: 2024
+        period_end: 2024-12-31
+        filed: 2025-02-05
+        form: 10-K
+        accession: "0001652044-25-000014"
+        primary_document: goog-20241231.htm
+        url: https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm
+
+  - ticker: AMZN
+    name: Amazon.com, Inc.
+    cik: "0001018724"
+    fiscal_year_end: "1231"
+    filings:
+      - fiscal_year: 2025
+        period_end: 2025-12-31
+        filed: 2026-02-06
+        form: 10-K
+        accession: "0001018724-26-000004"
+        primary_document: amzn-20251231.htm
+        url: https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm
+      - fiscal_year: 2024
+        period_end: 2024-12-31
+        filed: 2025-02-07
+        form: 10-K
+        accession: "0001018724-25-000004"
+        primary_document: amzn-20241231.htm
+        url: https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm
+
+  - ticker: CAT
+    name: Caterpillar Inc.
+    cik: "0000018230"
+    fiscal_year_end: "1231"
+    filings:
+      - fiscal_year: 2025
+        period_end: 2025-12-31
+        filed: 2026-02-13
+        form: 10-K
+        accession: "0000018230-26-000008"
+        primary_document: cat-20251231.htm
+        url: https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/cat-20251231.htm
+      - fiscal_year: 2024
+        period_end: 2024-12-31
+        filed: 2025-02-14
+        form: 10-K
+        accession: "0000018230-25-000008"
+        primary_document: cat-20241231.htm
+        url: https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm

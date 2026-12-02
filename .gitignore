@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded filings, parsed paragraphs, and the local vector index
+data/raw/
+data/parsed/
+data/index/

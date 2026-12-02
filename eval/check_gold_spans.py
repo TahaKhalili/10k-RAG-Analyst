@@ -1,9 +1,3 @@
-"""Confirm every gold span is still a verbatim substring of its 10-K.
-
-Whitespace in the filing text is collapsed to single spaces, which is the
-same rule used when the spans were copied. Abstain questions are skipped.
-"""
-
 from __future__ import annotations
 
 import sys
@@ -17,16 +11,16 @@ CORPUS = ROOT / "data" / "corpus.yaml"
 QUESTIONS = ROOT / "eval" / "questions.yaml"
 
 
-def filing_text(path: Path) -> str:
-    """Return the filing's visible text with whitespace collapsed to single spaces."""
+def filing_text(path: Path):
+    """Return the filing's visible text with whitespace collapsed to single spaces"""
     soup = BeautifulSoup(path.read_text(errors="replace"), "html.parser")
     for tag in soup(["script", "style"]):
         tag.decompose()
     return " ".join(soup.get_text(" ", strip=True).split())
 
 
-def raw_path(corpus: dict, ticker: str, fiscal_year: int) -> Path:
-    """Locate the downloaded HTML for one company and fiscal year."""
+def raw_path(corpus: dict, ticker: str, fiscal_year: int):
+    """Locate the downloaded HTML for one company and fiscal year"""
     for company in corpus["companies"]:
         if company["ticker"] != ticker:
             continue
@@ -43,7 +37,7 @@ def raw_path(corpus: dict, ticker: str, fiscal_year: int) -> Path:
     raise KeyError(f"{ticker} FY{fiscal_year} is not in the corpus")
 
 
-def main() -> int:
+def main():
     """Check each gold span against its filing and return a process exit code."""
     corpus = yaml.safe_load(CORPUS.read_text())
     questions = yaml.safe_load(QUESTIONS.read_text())

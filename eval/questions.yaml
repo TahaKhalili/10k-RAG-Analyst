@@ -10,7 +10,7 @@ corpus: data/corpus.yaml
 
 # How the assistant is allowed to behave. The eval runner and the citation
 # verifier both implement this. A second model does not decide whether a
-# citation is real.
+# citation is real
 policy:
   statuses:
     - answered

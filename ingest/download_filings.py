@@ -9,12 +9,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "data" / "corpus.yaml"
 RAW = ROOT / "data" / "raw"
-# EDGAR rejects undeclared clients. Include a name and a contact token
-USER_AGENT = "10k-RAG-Analyst ahmadtahakhalili@desktop.local"
+USER_AGENT = "10k-RAG-Analyst ahmadtahakhalili@gmail.com"
 
 
 def main():
-    """Download any corpus filing that is not already saved under data/raw"""
     corpus = yaml.safe_load(CORPUS.read_text())
     for company in corpus["companies"]:
         ticker = company["ticker"]

@@ -1,9 +1,6 @@
-# Question contract for the 10-K RAG analyst.
-# Questions are acceptance test for later steps
+# Question contract for the 10-K RAG analyst
+# Questions are acceptance tests for later steps
 # Each gold span is a verbatim sentence copied on 2026-12-01
-# Run `python3 eval/check_gold_spans.py` to confirm they still match.
-# Printed page numbers are not stored here. The HTML page markers sit
-# outside the paragraph text and are attached when the parser is built.
 
 version: 1
 corpus: data/corpus.yaml

@@ -1,13 +1,6 @@
 """Turn each Form 10-K HTML file into paragraph records for Items 1, 1A, and 7
 
-The chunker and the citation verifier both read these records. A record keeps
-the printed page, the 10-K item, and the paragraph text so a later answer can
-point at the exact place in the filing. Output is JSONL under data/parsed/,
-which is gitignored and rebuilt from data/raw/.
-
-Page breaks are the hr elements EDGAR's HTML uses between printed pages. The
-footer number just before that break is the printed page. Item boundaries come
-from the long body heading, not the short table-of-contents entry
+The chunker and the citation verifier both read these records
 """
 
 from __future__ import annotations
@@ -24,7 +17,6 @@ CORPUS_PATH = ROOT / "data" / "corpus.yaml"
 QUESTIONS_PATH = ROOT / "eval" / "questions.yaml"
 PARSED = ROOT / "data" / "parsed"
 
-# Items the demo questions cite. The parser keeps these and stops at the next item.
 KEPT_ITEMS = ("1", "1A", "7")
 ITEM_HEADING = re.compile(r"^item\s+(\d+[a-z]?)\b", re.I)
 BARE_ITEM = re.compile(r"^item\s+\d+[a-z]?\.?$", re.I)
@@ -33,7 +25,7 @@ RUNNING_HEADER = re.compile(r"^part\s+[ivxlcdm]+\b", re.I)
 
 
 def normalize_text(text: str):
-    """Collapse whitespace without inserting spaces between styled letters"""
+    """Collapse whitespace"""
     return " ".join(text.split())
 
 

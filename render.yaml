@@ -1,0 +1,11 @@
+# Free one-service deploy on Render.
+# Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: 10k-rag-analyst
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANONYMIZED_TELEMETRY
+        value: "False"

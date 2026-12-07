@@ -1,0 +1,6 @@
+beautifulsoup4>=4.12
+PyYAML>=6
+tiktoken>=0.7
+chromadb>=1.0
+fastapi>=0.115
+uvicorn>=0.32

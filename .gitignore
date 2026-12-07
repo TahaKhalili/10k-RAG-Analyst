@@ -171,8 +171,13 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Downloaded filings, parsed paragraphs, chunks, and the local vector index
+# Downloaded filings and intermediate parse output stay local.
+# Chunks are committed so free hosts can build the image from Git.
+# The Chroma index is rebuilt in Docker, so keep it out of git.
 data/raw/
 data/parsed/
-data/chunks/
 data/index/
+
+# Showcase frontend
+web/node_modules/
+web/dist/
